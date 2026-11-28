@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PTC Healthy Food · Haz tu pedido</title>
+<meta name="description" content="Comidas listas para la semana: pollo, carne molida, pavo, salmón o tilapia con arroz, en 170, 200 o 230 g. Desde $12 por comida. Recoge el lunes en PTC, Orlando.">
+<meta property="og:title" content="PTC Healthy Food · Comidas listas para ti">
+<meta property="og:description" content="5, 10, 15 o 20 comidas desde $12 c/u. Pide antes del sábado 12 pm y recoge el lunes en PTC.">
+<meta property="og:image" content="https://pradathecoach.com/comidas/img/pollo.jpg">
+<meta name="theme-color" content="#0B0B0B">
+<link rel="icon" href="/comidas/img/favicon.png">
+<link rel="preload" href="/comidas/fonts/bebas-neue.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'Bebas Neue';src:url(/comidas/fonts/bebas-neue.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Inter;src:url(/comidas/fonts/inter-400.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Inter;src:url(/comidas/fonts/inter-500.woff2) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:Inter;src:url(/comidas/fonts/inter-600.woff2) format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:Inter;src:url(/comidas/fonts/inter-700.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:Inter;src:url(/comidas/fonts/inter-800.woff2) format('woff2');font-weight:800;font-display:swap}
+:root{
+  --bg:#0B0B0B; --bg2:#111; --card:#161616; --card2:#1C1C1C; --line:#2A2A2A;
+  --y:#F5B800; --y2:#FFD24A; --ink:#F5F5F2; --mute:#A6A6A0; --ok:#3CCB6A; --err:#FF6B5B;
+  --r:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:110px}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+a{color:var(--y)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.d{font-family:"Bebas Neue",Impact,"Arial Narrow",sans-serif;letter-spacing:.5px;font-weight:400;line-height:.92;text-transform:uppercase}
+.y{color:var(--y)}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:rgba(11,11,11,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid #1d1d1d}
+.top .wrap{display:flex;align-items:center;gap:12px;height:62px}
+.top img{width:40px;height:40px}
+.top b{font-weight:800;font-size:15px;letter-spacing:.2px}
+.top span{display:block;font-size:12px;color:var(--mute);margin-top:-2px}
+.top nav{margin-left:auto;display:flex;gap:8px}
+.ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);color:var(--ink)}
+.ic:hover{border-color:var(--y);color:var(--y)}
+.ic svg{width:19px;height:19px}
+
+/* portada */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid #1d1d1d}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:28px;align-items:center;padding-top:48px;padding-bottom:48px}
+.hero h1{font-size:clamp(64px,10vw,124px)}
+.hero h1 .y{display:block}
+.hero p.tag{margin-top:18px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;font-size:14px;border-top:2px solid var(--y);padding-top:12px;display:inline-block}
+.pill{display:inline-flex;align-items:center;gap:10px;margin-top:22px;padding:10px 16px;border-radius:999px;background:#1A1608;border:1px solid #4A3A00;font-size:14px;font-weight:600}
+.pill i{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px rgba(60,203,106,.18)}
+.pill.off{background:#1E0F0D;border-color:#5A231D}
+.pill.off i{background:var(--err);box-shadow:0 0 0 4px rgba(255,107,91,.18)}
+.cta{display:inline-flex;align-items:center;gap:10px;margin-top:24px;background:var(--y);color:#111;font-weight:800;padding:16px 26px;border-radius:14px;text-decoration:none;font-size:16px;letter-spacing:.3px}
+.cta:hover{background:var(--y2)}
+.hero .pic{position:relative}
+.hero .pic img.f{width:100%;aspect-ratio:1.15/1;object-fit:cover;border-radius:26px;border:1px solid #262626}
+.hero .pic img.l{position:absolute;width:118px;height:118px;left:-22px;bottom:-22px;filter:drop-shadow(0 10px 24px rgba(0,0,0,.6))}
+.price-tag{position:absolute;right:-10px;top:-14px;background:var(--y);color:#111;border-radius:16px;padding:10px 14px;transform:rotate(4deg);text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.price-tag b{display:block;font-family:"Bebas Neue";font-size:30px;line-height:1}
+.price-tag small{font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:1px}
+
+/* cómo funciona */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:28px 0}
+.step{display:flex;gap:12px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg2)}
+.step svg{flex:none;width:34px;height:34px;color:var(--y)}
+.step b{display:block;font-size:14px;line-height:1.25}
+.step small{color:var(--mute);font-size:12.5px;line-height:1.3;display:block}
+
+/* formulario */
+.form{max-width:760px;margin:0 auto;padding:10px 20px 20px}
+.sec{margin-top:34px}
+.sec h2{display:flex;align-items:center;gap:12px;font-size:40px}
+.num{width:36px;height:36px;border-radius:50%;background:var(--y);color:#111;display:grid;place-items:center;font-family:Inter;font-weight:800;font-size:17px;flex:none}
+.sec>p.h{color:var(--mute);margin:6px 0 16px 48px;font-size:15px}
+.pk{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.sz{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.pkc .g{font-family:"Bebas Neue";font-size:44px;line-height:1}
+.pkc .g small{font-size:22px;color:var(--mute);font-family:"Bebas Neue"}
+.pkc .sub{display:block;margin-top:4px;color:var(--ink);font-weight:700;font-size:14.5px}
+.cuenta{margin-top:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);overflow:hidden}
+.cuenta .row{display:flex;justify-content:space-between;gap:12px;padding:11px 16px;border-bottom:1px dashed #2c2c2c;font-size:15px}
+.cuenta .row span{color:var(--mute)}
+.cuenta .row:last-child{border-bottom:0;font-weight:800;font-size:17px}
+.cuenta .row:last-child b{color:var(--y)}
+.dish .xs{display:inline-block;margin-left:6px;background:#2a2309;border:1px solid #5A4600;color:var(--y);font-weight:700;font-size:11.5px;border-radius:6px;padding:1px 6px;vertical-align:1px}
+.legal{margin-top:8px;font-size:12.5px;color:#7d7d77}
+.pkc{position:relative;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:var(--r);padding:20px 18px;transition:.15s}
+.pkc:hover{border-color:#4a4a4a}
+.pkc.on{border-color:var(--y);background:#1B1707}
+.pkc .n{font-family:"Bebas Neue";font-size:32px;line-height:1}
+.pkc .p{font-family:"Bebas Neue";font-size:50px;line-height:.95;color:var(--y);margin-top:6px}
+.pkc small{color:var(--mute);font-size:13.5px}
+.pkc .badge{position:absolute;top:-11px;right:14px;background:var(--y);color:#111;font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px;letter-spacing:.4px;text-transform:uppercase}
+.pkc .chk{position:absolute;top:16px;right:16px;width:24px;height:24px;border-radius:50%;border:2px solid #444}
+.pkc.on .chk{border-color:var(--y);background:var(--y) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/14px no-repeat}
+
+.prog{position:sticky;top:62px;z-index:5;background:var(--bg);padding:10px 0 12px;margin-bottom:6px}
+.prog .t{display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin-bottom:8px}
+.prog .t span{color:var(--mute);font-weight:600}
+.bar{height:10px;background:#222;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--y);border-radius:99px;transition:width .25s}
+.bar.full i{background:var(--ok)}
+.dishes{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.dish{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:.15s}
+.dish.on{border-color:var(--y)}
+.dish .im{position:relative;aspect-ratio:16/10;background:#0e0e0e;overflow:hidden}
+.dish .im img,.dish .im svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dish .cnt{position:absolute;top:10px;left:10px;background:var(--y);color:#111;font-weight:800;border-radius:999px;padding:3px 11px;font-size:14px;display:none}
+.dish.on .cnt{display:block}
+.dish .bd{padding:14px 14px 14px;display:flex;align-items:center;gap:10px;flex:1}
+.dish h3{font-family:"Bebas Neue";font-size:27px;font-weight:400;line-height:1}
+.dish p{color:var(--mute);font-size:13px;margin-top:2px}
+.stp{margin-left:auto;display:flex;align-items:center;gap:4px;background:#0F0F0F;border:1px solid var(--line);border-radius:999px;padding:4px}
+.stp button{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:22px;font-weight:700;line-height:1}
+.stp button.pl{background:var(--y);color:#111}
+.stp button:disabled{opacity:.28;cursor:not-allowed}
+.stp output{min-width:22px;text-align:center;font-weight:800;font-size:17px}
+
+.f{display:grid;gap:14px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label.l{display:block;font-size:13.5px;font-weight:700;margin-bottom:6px;letter-spacing:.2px}
+label.l em{font-style:normal;color:var(--mute);font-weight:500}
+input,select,textarea{width:100%;background:#121212;border:1.5px solid var(--line);color:var(--ink);border-radius:12px;padding:14px;font:inherit;font-size:16px;outline:none;transition:border-color .15s}
+textarea{min-height:84px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--y)}
+input.bad{border-color:var(--err)}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);border-radius:999px;padding:11px 20px;font-weight:600;background:#121212}
+.chip.on{border-color:var(--y);background:#1B1707;color:var(--y)}
+.pay{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.payc{text-align:left;border:2px solid var(--line);background:var(--card);border-radius:var(--r);padding:18px;display:flex;gap:14px;align-items:flex-start;position:relative}
+.payc.on{border-color:var(--y);background:#1B1707}
+.payc svg{flex:none;width:34px;height:34px;color:var(--y)}
+.payc b{display:block;font-size:16px}
+.payc small{color:var(--mute);font-size:13px;line-height:1.35;display:block;margin-top:2px}
+.note{margin-top:14px;font-size:13.5px;color:var(--mute);display:flex;gap:8px}
+.note svg{flex:none;width:18px;height:18px;margin-top:2px;color:var(--y)}
+
+/* info */
+.info{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:46px}
+.box{border:1px solid var(--line);border-radius:var(--r);padding:20px;background:var(--bg2)}
+.box h4{font-family:"Bebas Neue";font-size:26px;font-weight:400;margin-bottom:6px}
+.box p{color:var(--mute);font-size:14.5px}
+.box a{font-weight:700;text-decoration:none}
+footer{border-top:1px solid #1d1d1d;margin-top:50px;padding:28px 0;color:var(--mute);font-size:13.5px}
+footer .wrap{display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+footer a{color:var(--ink);text-decoration:none;font-weight:600}
+
+/* barra inferior */
+.sum{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(14,14,14,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid #262626;padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
+.sum .wrap{max-width:760px;display:flex;align-items:center;gap:14px}
+.sum .tx{min-width:0}
+.sum .tx b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sum .tx small{display:block;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.go{margin-left:auto;flex:none;background:var(--y);color:#111;font-weight:800;border-radius:14px;padding:15px 22px;font-size:16px;display:flex;align-items:center;gap:8px}
+.go:disabled{background:#3a3a3a;color:#8a8a8a;cursor:not-allowed}
+.spin{width:18px;height:18px;border:3px solid rgba(0,0,0,.25);border-top-color:#111;border-radius:50%;animation:s .7s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+
+/* pantallas */
+.screen{display:none;max-width:620px;margin:0 auto;padding:40px 20px 30px;text-align:center}
+.screen.show{display:block}
+.screen .big{width:84px;height:84px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;background:var(--y);color:#111}
+.screen .big svg{width:44px;height:44px}
+.screen h2{font-size:58px}
+.screen p.lead{color:var(--mute);margin-top:8px;font-size:16.5px}
+.ticket{margin:26px 0 0;text-align:left;border:1px solid var(--line);border-radius:var(--r);background:var(--card);overflow:hidden}
+.ticket .row{display:flex;justify-content:space-between;gap:12px;padding:13px 18px;border-bottom:1px dashed #2c2c2c;font-size:15px}
+.ticket .row:last-child{border-bottom:0}
+.ticket .row span{color:var(--mute)}
+.ticket .row.tot{font-size:18px;font-weight:800}
+.ticket .row.tot b{color:var(--y)}
+.zelle{margin-top:18px;text-align:left;background:#1B1707;border:1.5px solid #5A4600;border-radius:var(--r);padding:18px}
+.zelle h4{font-family:"Bebas Neue";font-size:28px;font-weight:400;color:var(--y)}
+.zelle ol{margin:8px 0 0 20px;display:grid;gap:6px;font-size:15px}
+.copy{display:inline-flex;align-items:center;gap:6px;background:#2a2309;border:1px solid #5A4600;border-radius:8px;padding:3px 9px;font-weight:700;font-size:14px;color:var(--y);margin-left:4px}
+.btns{display:grid;gap:10px;margin-top:20px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;border-radius:14px;padding:15px;font-weight:800;text-decoration:none;font-size:16px}
+.btn.p{background:var(--y);color:#111}
+.btn.s{border:1.5px solid var(--line);color:var(--ink)}
+.btn.wa{background:#1FAF55;color:#fff}
+.btn svg{width:20px;height:20px}
+.closed{max-width:760px;margin:30px auto 0;padding:0 20px}
+.closed .in{border:1.5px solid #5A231D;background:#1E0F0D;border-radius:var(--r);padding:22px;text-align:center}
+.closed h3{font-family:"Bebas Neue";font-size:38px;font-weight:400}
+.closed p{color:#d9b3ae;margin-top:4px}
+.err{margin-top:14px;padding:12px 14px;border-radius:12px;background:#2A1210;border:1px solid #5A231D;color:#FFB3A8;font-size:14.5px;display:none}
+.err.show{display:block}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(20px);background:#fff;color:#111;font-weight:700;padding:10px 16px;border-radius:10px;opacity:0;transition:.2s;z-index:40;font-size:14px}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.demo{background:#2B1E4A;color:#E3D7FF;text-align:center;font-size:13px;padding:7px 12px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+
+@media (max-width:860px){
+  .pk{grid-template-columns:1fr 1fr}
+  .hero .wrap{grid-template-columns:1fr;padding-top:30px;padding-bottom:40px;gap:30px}
+  .hero .pic{max-width:520px}
+  .steps{grid-template-columns:1fr 1fr}
+  .info{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  body{font-size:15.5px}
+  .wrap{padding:0 16px}
+  .form{padding:6px 16px 20px}
+  .hero h1{font-size:76px}
+  .hero .pic img.l{width:92px;height:92px;left:-8px;bottom:-18px}
+  .price-tag{right:-4px}
+  .steps{gap:10px;padding:22px 0}
+  .step{padding:12px;gap:10px}
+  .step svg{width:28px;height:28px}
+  .sec h2{font-size:34px}
+  .sec>p.h{margin-left:0}
+  .pk,.pay,.f2{grid-template-columns:1fr}
+  .pk{grid-template-columns:1fr 1fr;gap:10px}
+  .sz{grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .sz .pkc{padding:14px 10px}
+  .sz .pkc .g{font-size:36px}
+  .sz .pkc .chk{display:none}
+  .pkc{padding:16px 14px}
+  .pkc .n{font-size:26px}.pkc .p{font-size:42px}
+  .dishes{grid-template-columns:1fr}
+  .dish{flex-direction:row}
+  .dish .im{width:118px;flex:none;aspect-ratio:auto;min-height:96px}
+  .dish .bd{padding:12px}
+  .dish h3{font-size:24px}
+  .screen h2{font-size:48px}
+  .go{padding:14px 16px}
+  .top nav .ic:nth-child(1){display:none}
+}
+</style>
+</head>
+<body>
+
+<div id="demo" class="demo" hidden>Modo de prueba: los pedidos no se guardan todavía.</div>
+
+<header class="top">
+  <div class="wrap">
+    <img src="/comidas/img/logo.png" alt="PTC Healthy Food">
+    <div><b>PTC Healthy Food</b><span>Meal preps · Orlando</span></div>
+    <nav>
+      <a class="ic" href="https://pradathecoach.com/" target="_blank" rel="noopener" aria-label="Prada The Coach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.8 2.5 15.2 0 18M12 3c-2.5 2.8-2.5 15.2 0 18"/></svg></a>
+      <a class="ic" href="https://instagram.com/ptchealthyfood" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a>
+      <a class="ic" id="waTop" href="https://wa.me/14072830179" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.7-1.2 2.2 2.2 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3Z"/></svg></a>
+    </nav>
+  </div>
+</header>
+
+<main id="orderView">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <h1 class="d">Comidas<span class="y">listas</span>para ti</h1>
+        <p class="tag">Nutrición real, <span class="y">resultados reales.</span></p>
+        <div><span class="pill" id="pill"><i></i><span id="pillTx">Cargando…</span></span></div>
+        <a class="cta" href="#paquete">Haz tu pedido
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg></a>
+      </div>
+      <div class="pic">
+        <img class="f" src="/comidas/img/pollo.jpg" alt="Pollo con vegetales y arroz">
+        <img class="l" src="/comidas/img/logo.png" alt="">
+        <div class="price-tag"><small>Desde</small><b>$120</b><small>10 comidas · Zelle</small></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="steps">
+      <div class="step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v13H3zM3 7l2-4h14l2 4M9 11h6"/></svg><div><b>Elige tu paquete</b><small>5, 10, 15 o 20 comidas</small></div></div>
+      <div class="step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 0 16 0H4zM12 4v4M8 5l1 3M16 5l-1 3"/></svg><div><b>Escoge tamaño y proteínas</b><small>170, 200 o 230 g · con arroz</small></div></div>
+      <div class="step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg><div><b>Paga para confirmar</b><small>Tarjeta o Zelle</small></div></div>
+      <div class="step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><div><b>Recoge el lunes</b><small>En PTC, Sunport Dr</small></div></div>
+    </div>
+  </div>
+
+  <div class="closed" id="closedBox" hidden>
+    <div class="in">
+      <h3>Pedidos de esta semana cerrados</h3>
+      <p id="closedTx">Cerramos el sábado a las 12 pm. Volvemos a abrir el lunes.</p>
+    </div>
+  </div>
+
+  <form class="form" id="form" novalidate autocomplete="on">
+    <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+    <section class="sec" id="paquete">
+      <h2 class="d"><span class="num">1</span>¿Cuántas comidas?</h2>
+      <p class="h">Desde 10 comidas pagas la tarifa más baja por comida.</p>
+      <div class="pk" id="pk"></div>
+    </section>
+
+    <section class="sec" id="tamano">
+      <h2 class="d"><span class="num">2</span>Tamaño de la proteína</h2>
+      <p class="h">Aplica a todos tus platos. Todos van con arroz.</p>
+      <div class="sz" id="sz"></div>
+    </section>
+
+    <section class="sec" id="proteinas">
+      <h2 class="d"><span class="num">3</span>Escoge tus proteínas</h2>
+      <p class="h">Mezcla como quieras. El salmón tiene un extra por comida.</p>
+      <div class="prog"><div class="t"><b id="progTx">Elige un paquete primero</b><span id="progSub"></span></div><div class="bar" id="bar"><i></i></div></div>
+      <div class="dishes" id="dishes"></div>
+    </section>
+
+    <section class="sec" id="datos">
+      <h2 class="d"><span class="num">4</span>Tus datos</h2>
+      <p class="h">Te enviamos la confirmación por correo y te escribimos por WhatsApp.</p>
+      <div class="f">
+        <div><label class="l" for="nombre">Nombre completo</label><input id="nombre" name="nombre" autocomplete="name" maxlength="80" placeholder="Ej. María Gómez"></div>
+        <div class="f2">
+          <div><label class="l" for="telefono">WhatsApp</label><input id="telefono" name="telefono" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="407 000 0000"></div>
+          <div><label class="l" for="email">Correo</label><input id="email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="tu@correo.com"></div>
+        </div>
+        <div><span class="l">¿Eres cliente del gimnasio PTC?</span>
+          <div class="chips" id="gym"><button type="button" class="chip" data-v="si">Sí</button><button type="button" class="chip" data-v="no">No</button></div></div>
+        <div><label class="l" for="notas">¿Alergias o restricciones? <em>(opcional)</em></label><textarea id="notas" name="notas" maxlength="400" placeholder="Ej. sin maíz, poca sal…"></textarea></div>
+        <div><label class="l" for="fuente">¿Cómo nos conociste? <em>(opcional)</em></label>
+          <select id="fuente" name="fuente"><option value="">Elige una opción</option><option>Soy cliente del gym</option><option>Instagram</option><option>Un amigo me refirió</option><option>Flyer / código QR</option><option>Otro</option></select></div>
+      </div>
+    </section>
+
+    <section class="sec" id="pago">
+      <h2 class="d"><span class="num">5</span>Pago</h2>
+      <p class="h">Tu pedido queda confirmado cuando recibimos el pago.</p>
+      <div class="pay" id="pay">
+        <button type="button" class="payc" data-v="stripe" id="payStripe">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20M6 15h5"/></svg>
+          <div><b>Tarjeta, Apple Pay o Google Pay</b><small>Pago seguro con Stripe. Se confirma al instante.</small></div>
+        </button>
+        <button type="button" class="payc" data-v="zelle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10L7 17h10M12 4v3M12 17v3"/></svg>
+          <div><b>Zelle <span style="color:var(--ok);font-size:13px">· ahorras $5</span></b><small>Te damos los datos al terminar. Se confirma cuando llegue el pago.</small></div>
+        </button>
+      </div>
+      <p class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><span id="noteTx">Pedidos hasta el sábado 12 pm. Recoges el lunes en PTC · 8010 Sunport Dr, Suite 114.</span></p>
+      <div class="cuenta" id="cuenta" hidden></div>
+      <p class="legal">Si pagas con Zelle te descontamos $5 del total.</p>
+      <div class="err" id="err"></div>
+    </section>
+  </form>
+
+  <div class="wrap" style="max-width:760px">
+    <div class="info">
+      <div class="box"><h4>Recoge en PTC</h4><p>Lunes en 8010 Sunport Dr, Suite 114, Orlando.<br><a href="https://maps.google.com/?q=8010+Sunport+Dr+Suite+114+Orlando+FL" target="_blank" rel="noopener">Ver en el mapa →</a></p></div>
+      <div class="box"><h4>Guarda y calienta</h4><p>Solo guárdalas en la nevera y caliéntalas en el microondas. Listo.</p><p class="legal">Paga con Zelle y ahorra $5.</p></div>
+      <div class="box"><h4>¿Dudas?</h4><p>Escríbenos por <a href="https://wa.me/14072830179" target="_blank" rel="noopener">WhatsApp</a> o en Instagram <a href="https://instagram.com/ptchealthyfood" target="_blank" rel="noopener">@ptchealthyfood</a>.</p></div>
+    </div>
+  </div>
+</main>
+
+<!-- Pantalla final -->
+<section class="screen" id="doneView" aria-live="polite">
+  <div class="big" id="doneIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></div>
+  <h2 class="d" id="doneTitle">¡Pedido recibido!</h2>
+  <p class="lead" id="doneLead"></p>
+  <div class="ticket" id="ticket"></div>
+  <div class="zelle" id="zelleBox" hidden>
+    <h4>Completa tu pago por Zelle</h4>
+    <ol>
+      <li>Envía <b id="zAmt"></b> a <b>pradathecoach@gmail.com</b> <button class="copy" data-copy="pradathecoach@gmail.com">Copiar</button></li>
+      <li>En la nota escribe tu código: <b id="zId"></b> <button class="copy" id="zCopy">Copiar</button></li>
+      <li>Toca el botón de abajo cuando lo hayas enviado.</li>
+    </ol>
+  </div>
+  <div class="btns" id="doneBtns"></div>
+</section>
+
+<div class="sum" id="sum">
+  <div class="wrap">
+    <div class="tx"><b id="sumTx">Elige tu paquete</b><small id="sumSub">5 comidas $65 · 10 comidas $120</small></div>
+    <button class="go" id="go" type="button" disabled>Continuar</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== CONFIGURACIÓN (edita aquí) ===================== */
+const CONFIG = {
+  // URL del motor (Apps Script → Implementar → URL que termina en /exec)
+  SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbyLVsTP72cAfSMQ6GaW8RufH6oaom4YQ0QgXbZ__N7AwFe-ZvxfJErHPF9A9NwzFyyE/exec',
+  CANTIDADES: [5, 10, 15, 20],
+  GRAMOS: [170, 200, 230],
+  // Precio por comida. 5 comidas usa la tarifa de 5; 10, 15 y 20 usan la de 10. (Igual que en el motor)
+  TARIFA: { 5: { 170: 13, 200: 15, 230: 16 }, 10: { 170: 12, 200: 13.5, 230: 15 } },
+  EXTRA_SALMON: { 170: 4, 200: 5, 230: 6 },
+  AJUSTE_PLAN: 5,       // +$5 a cada plan
+  DESCUENTO_ZELLE: 5,   // −$5 si paga con Zelle
+  ZELLE: 'pradathecoach@gmail.com',
+  WHATSAPP: '14072830179',
+  CIERRE_HORA: 12, // sábado 12 pm
+  MENU: [
+    { k: 'pollo',   n: 'Pollo',        d: 'Con arroz',  img: '/comidas/img/pollo.jpg' },
+    { k: 'carne',   n: 'Carne molida', d: 'Con arroz',  img: '/comidas/img/carne.jpg' },
+    { k: 'pavo',    n: 'Pavo molido',  d: 'Con arroz',  img: '/comidas/img/pavo.jpg' },
+    { k: 'salmon',  n: 'Salmón',       d: 'Con arroz',  img: '' },
+    { k: 'tilapia', n: 'Tilapia',      d: 'Con arroz',  img: '' }
+  ]
+};
+/* ====================================================================== */
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const DEMO = !CONFIG.SCRIPT_URL;
+const st = { paquete: 0, gramos: 170, cant: {}, gym: '', metodo: '', enviando: false, stripe: DEMO };
+CONFIG.MENU.forEach(m => st.cant[m.k] = 0);
+
+/* ---------- Fechas (hora de Orlando) ---------- */
+const DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function nyNow() {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23', weekday: 'short' })
+    .formatToParts(new Date()).map(x => [x.type, x.value]));
+  const dia = { Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6, Sun: 7 }[p.weekday];
+  return { y: +p.year, m: +p.month, d: +p.day, hora: +p.hour, dia };
+}
+function semana() {
+  const n = nyNow();
+  const cerrado = (n.dia === 6 && n.hora >= CONFIG.CIERRE_HORA) || n.dia === 7;
+  const t = new Date(Date.UTC(n.y, n.m - 1, n.d + (8 - n.dia), 12));
+  const ymd = t.toISOString().slice(0, 10);
+  return { abierto: !cerrado, recogida: ymd, texto: fechaLarga(ymd) };
+}
+function fechaLarga(ymd) {
+  const [y, m, d] = ymd.split('-').map(Number);
+  const t = new Date(Date.UTC(y, m - 1, d, 12));
+  return DIAS[t.getUTCDay()] + ' ' + d + ' de ' + MESES[m - 1];
+}
+
+/* ---------- Ilustración para platos sin foto ---------- */
+function fishSvg(name, key) {
+  const hue = name === 'Salmón' ? '#F08A5D' : '#E8E3D6';
+  return `<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${name} con arroz">
+    <defs><radialGradient id="g${key}" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#262217"/><stop offset="1" stop-color="#0E0E0E"/></radialGradient></defs>
+    <rect width="320" height="200" fill="url(#g${key})"/>
+    <rect x="34" y="34" width="252" height="132" rx="22" fill="#121212" stroke="#2c2c2c" stroke-width="3"/>
+    <g fill="#F2EFE6" opacity=".95">${Array.from({length:46},(_,i)=>`<ellipse cx="${170+(i*37)%96}" cy="${52+((i*23)%96)}" rx="5" ry="3.2" transform="rotate(${(i*47)%180} ${170+(i*37)%96} ${52+((i*23)%96)})"/>`).join('')}</g>
+    <g fill="#4FA34A">${[0,1,2,3,4,5].map(i=>`<circle cx="${186+(i*29)%80}" cy="${70+(i*31)%70}" r="3"/>`).join('')}</g>
+    <g transform="translate(58 66)"><path d="M0 34c22-30 74-34 104-2l18-16v40l-18-16C74 72 22 66 0 34Z" fill="${hue}" stroke="#00000033" stroke-width="2"/>
+    ${name==='Salmón'?'<path d="M30 20q6 14 0 28M48 14q7 20 0 40M66 14q7 20 0 40M84 20q6 14 0 28" stroke="#FFD0B8" stroke-width="3" fill="none" opacity=".8"/>':'<path d="M28 34h64" stroke="#C9B98F" stroke-width="3" stroke-dasharray="5 6"/><path d="M40 22q30 -4 52 6" stroke="#D8C9A0" stroke-width="2.5" fill="none"/>'}
+    <circle cx="18" cy="30" r="3.4" fill="#111"/></g>
+  </svg>`;
+}
+
+/* ---------- Precios ---------- */
+const r2 = x => Math.round(x * 100) / 100;
+const tarifa = (n, g) => CONFIG.TARIFA[n < 10 ? 5 : 10][g];
+const plan = (n, g) => r2(n * tarifa(n, g) + CONFIG.AJUSTE_PLAN);
+function precio(n, g, salmones, metodo) {
+  const subtotal = plan(n, g), extra = r2(salmones * CONFIG.EXTRA_SALMON[g]);
+  const descuento = metodo === 'zelle' ? CONFIG.DESCUENTO_ZELLE : 0;
+  return { subtotal, extra, descuento, total: r2(subtotal + extra - descuento) };
+}
+const $$m = x => '$' + (Number.isInteger(x) ? x : x.toFixed(2));
+
+/* ---------- Pintar ---------- */
+function pintarPaquetes() {
+  $('#pk').innerHTML = CONFIG.CANTIDADES.map(n => {
+    const p = plan(n, 170);
+    return `<button type="button" class="pkc" data-n="${n}">
+      ${n === 10 ? '<span class="badge">Más pedido</span>' : n === 20 ? '<span class="badge">Mejor precio</span>' : ''}<span class="chk"></span>
+      <div class="n">${n} comidas</div><div class="p">${$$m(p)}</div><small>170 g · <b style="color:var(--ink)">${$$m(p - CONFIG.DESCUENTO_ZELLE)}</b> con Zelle</small></button>`;
+  }).join('');
+  $$('#pk .pkc').forEach(b => b.onclick = () => {
+    const nuevo = +b.dataset.n, primero = !st.paquete;
+    st.paquete = nuevo;
+    let sob = total() - st.paquete;
+    for (let i = CONFIG.MENU.length - 1; i >= 0 && sob > 0; i--) {
+      const k = CONFIG.MENU[i].k, q = Math.min(st.cant[k], sob); st.cant[k] -= q; sob -= q;
+    }
+    actualizar();
+    if (primero) setTimeout(() => $('#tamano').scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+  });
+}
+function pintarTamanos() {
+  const n = st.paquete || 10;
+  $('#sz').innerHTML = CONFIG.GRAMOS.map(g => `<button type="button" class="pkc" data-g="${g}"><span class="chk"></span>
+      <div class="g">${g}<small> g</small></div><small>${g === 170 ? 'Normal' : g === 200 ? 'Más proteína' : 'Máxima proteína'}</small>
+      <span class="sub">${st.paquete ? $$m(plan(n, g)) + ' · Zelle ' + $$m(plan(n, g) - CONFIG.DESCUENTO_ZELLE) : $$m(tarifa(n, g)) + ' c/u'}</span></button>`).join('');
+  $$('#sz .pkc').forEach(b => {
+    b.classList.toggle('on', +b.dataset.g === st.gramos);
+    b.onclick = () => { st.gramos = +b.dataset.g; actualizar(); };
+  });
+}
+function pintarPlatos() {
+  $('#dishes').innerHTML = CONFIG.MENU.map(m => `
+    <div class="dish" data-k="${m.k}">
+      <div class="im">${m.img ? `<img src="${m.img}" alt="${m.n} con arroz" loading="lazy">` : fishSvg(m.n, m.k)}<span class="cnt">×0</span></div>
+      <div class="bd"><div><h3>${m.n}</h3><p>${m.d}${m.k === 'salmon' ? '<span class="xs" id="xsSal"></span>' : ''}</p></div>
+        <div class="stp"><button type="button" class="mi" aria-label="Quitar ${m.n}">−</button><output>0</output><button type="button" class="pl" aria-label="Agregar ${m.n}">+</button></div></div>
+    </div>`).join('');
+  $$('.dish').forEach(el => {
+    const k = el.dataset.k;
+    el.querySelector('.pl').onclick = () => { if (!st.paquete) { toast('Primero elige cuántas comidas'); $('#paquete').scrollIntoView({ behavior: 'smooth' }); return; } if (total() < st.paquete) { st.cant[k]++; actualizar(); } };
+    el.querySelector('.mi').onclick = () => { if (st.cant[k] > 0) { st.cant[k]--; actualizar(); } };
+  });
+}
+const total = () => Object.values(st.cant).reduce((a, b) => a + b, 0);
+
+function actualizar() {
+  $$('#pk .pkc').forEach(b => b.classList.toggle('on', +b.dataset.n === st.paquete));
+  pintarTamanos();
+  const xs = $('#xsSal'); if (xs) xs.textContent = '+' + $$m(CONFIG.EXTRA_SALMON[st.gramos]) + ' c/u';
+  const t = total(), lleno = st.paquete && t === st.paquete;
+  $$('.dish').forEach(el => {
+    const q = st.cant[el.dataset.k];
+    el.classList.toggle('on', q > 0);
+    el.querySelector('output').textContent = q;
+    el.querySelector('.cnt').textContent = '×' + q;
+    el.querySelector('.mi').disabled = q === 0;
+    el.querySelector('.pl').disabled = !!st.paquete && t >= st.paquete;
+  });
+  $('#bar').classList.toggle('full', !!lleno);
+  $('#bar i').style.width = st.paquete ? (t / st.paquete * 100) + '%' : '0';
+  $('#progTx').textContent = !st.paquete ? 'Elige un paquete primero' : lleno ? '¡Listo! ' + t + ' de ' + t + ' comidas' : t + ' de ' + st.paquete + ' comidas elegidas';
+  $('#progSub').textContent = st.paquete && !lleno ? 'Te faltan ' + (st.paquete - t) : '';
+  $$('#gym .chip').forEach(c => c.classList.toggle('on', c.dataset.v === st.gym));
+  $$('#pay .payc').forEach(c => c.classList.toggle('on', c.dataset.v === st.metodo));
+
+  // cuenta y barra inferior
+  const pr = st.paquete ? precio(st.paquete, st.gramos, st.cant.salmon || 0, st.metodo) : null;
+  if (pr) {
+    $('#cuenta').hidden = false;
+    $('#cuenta').innerHTML = `<div class="row"><span>${st.paquete} comidas de ${st.gramos} g</span><b>${$$m(pr.subtotal)}</b></div>`
+      + (pr.extra ? `<div class="row"><span>Extra salmón × ${st.cant.salmon}</span><b>${$$m(pr.extra)}</b></div>` : '')
+      + (pr.descuento ? `<div class="row"><span>Descuento por pagar con Zelle</span><b style="color:var(--ok)">−${$$m(pr.descuento)}</b></div>` : '')
+      + `<div class="row"><span>Total${st.metodo === 'zelle' ? ' con Zelle' : st.metodo === 'stripe' ? ' con tarjeta' : ''}</span><b>${$$m(pr.total)}</b></div>`;
+  } else $('#cuenta').hidden = true;
+  const falta = faltante();
+  if (!st.paquete) { $('#sumTx').textContent = 'Elige tu paquete'; $('#sumSub').textContent = '5 comidas desde $70 · 10 desde $125 · $5 menos con Zelle'; }
+  else {
+    $('#sumTx').textContent = st.paquete + ' comidas · ' + st.gramos + ' g · ' + $$m(pr.total);
+    $('#sumSub').textContent = falta ? falta.txt : (st.metodo === 'zelle' ? 'Incluye $5 de descuento · ' : '') + 'Recoges el ' + semana().texto;
+  }
+  const go = $('#go');
+  if (!st.enviando) go.innerHTML = falta ? 'Continuar' : (st.metodo === 'zelle' ? 'Hacer pedido' : 'Pagar ' + $$m(pr.total));
+  go.disabled = !semana().abierto || st.enviando;
+}
+
+function faltante() {
+  if (!st.paquete) return { txt: 'Elige cuántas comidas', ir: '#paquete' };
+  if (total() !== st.paquete) return { txt: 'Te faltan ' + (st.paquete - total()) + ' comidas por escoger', ir: '#proteinas' };
+  if ($('#nombre').value.trim().length < 2) return { txt: 'Falta tu nombre', ir: '#nombre' };
+  if ($('#telefono').value.replace(/\D/g, '').length < 10) return { txt: 'Falta tu WhatsApp', ir: '#telefono' };
+  const em = $('#email').value.trim();
+  if (!em) return { txt: 'Falta tu correo', ir: '#email' };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return { txt: 'Revisa tu correo', ir: '#email' };
+  if (!st.gym) return { txt: 'Dinos si eres cliente del gym', ir: '#gym' };
+  if (!st.metodo) return { txt: 'Elige cómo vas a pagar', ir: '#pago' };
+  return null;
+}
+
+/* ---------- Enviar ---------- */
+async function llamar(body) {
+  if (DEMO) return demo(body);
+  const r = await fetch(CONFIG.SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+  return r.json();
+}
+function demo(b) {
+  return new Promise(res => setTimeout(() => {
+    if (b.action === 'pedido') { const s = semana(); res({ ok: true, id: 'PHF-DEMO-' + Math.random().toString(36).slice(2, 6).toUpperCase(), precio: precio(b.paquete, b.gramos, b.proteinas.salmon, b.metodo), recogida: s.recogida, recogidaTexto: s.texto, url: b.metodo === 'stripe' ? location.pathname + '?pago=ok&session_id=cs_test_demo' : null }); }
+    else if (b.action === 'pagar') res({ ok: true, url: location.pathname + '?pago=ok&session_id=cs_test_demo' });
+    else res({ ok: true, estado: 'Pagado' });
+  }, 700));
+}
+
+$('#go').onclick = async () => {
+  const f = faltante();
+  if (f) {
+    const el = $(f.ir); el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (el.tagName === 'INPUT') { el.classList.add('bad'); setTimeout(() => el.focus({ preventScroll: true }), 350); }
+    toast(f.txt); return;
+  }
+  if (st.metodo === 'stripe' && !st.stripe) { mostrarError('El pago con tarjeta no está disponible en este momento. Elige Zelle o escríbenos por WhatsApp.'); return; }
+  st.enviando = true; $('#go').innerHTML = '<span class="spin"></span> Enviando'; $('#go').disabled = true; mostrarError('');
+  const body = {
+    action: 'pedido', paquete: st.paquete, gramos: st.gramos, proteinas: st.cant, metodo: st.metodo, gym: st.gym,
+    nombre: $('#nombre').value.trim(), telefono: $('#telefono').value, email: $('#email').value.trim(),
+    notas: $('#notas').value.trim(), fuente: $('#fuente').value, website: $('[name=website]').value
+  };
+  try {
+    const r = await llamar(body);
+    if (!r.ok) {
+      const msg = { cerrado: 'Los pedidos de esta semana ya cerraron (sábado 12 pm). Vuelven a abrir el lunes.', cantidades: 'Revisa tus platos: deben sumar ' + st.paquete + '.', telefono: 'Revisa tu número de WhatsApp.', email: 'Revisa tu correo.', sin_stripe: 'El pago con tarjeta no está disponible ahora. Elige Zelle o escríbenos.', stripe: 'No pudimos abrir el pago con tarjeta. Inténtalo otra vez o elige Zelle.' }[r.error];
+      throw new Error(msg || 'No pudimos guardar tu pedido. Inténtalo otra vez o escríbenos por WhatsApp.');
+    }
+    const pedido = { id: r.id, total: r.precio.total, precio: r.precio, paquete: st.paquete, gramos: st.gramos, cant: { ...st.cant }, metodo: st.metodo, recogidaTexto: r.recogidaTexto, nombre: body.nombre };
+    try { localStorage.setItem('phf_pedido', JSON.stringify(pedido)); } catch (e) {}
+    if (st.metodo === 'stripe') { location.href = r.url; return; }
+    mostrarFinal(pedido, 'zelle');
+  } catch (e) {
+    mostrarError(e.message || 'Sin conexión. Inténtalo otra vez.');
+  } finally {
+    st.enviando = false; actualizar();
+  }
+};
+
+function mostrarError(t) { const e = $('#err'); e.textContent = t; e.classList.toggle('show', !!t); if (t) e.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('show'), 2200); }
+
+/* ---------- Pantalla final ---------- */
+function ticketHtml(p) {
+  const pr = p.precio || { subtotal: p.total, extra: 0, descuento: 0, total: p.total };
+  const filas = CONFIG.MENU.filter(m => p.cant && p.cant[m.k] > 0).map(m => `<div class="row"><span>${m.n} ${p.gramos || ''} g con arroz</span><b>× ${p.cant[m.k]}</b></div>`).join('');
+  return `<div class="row"><span>Pedido</span><b>${p.id}</b></div>${filas}
+    <div class="row"><span>Recogida</span><b>${p.recogidaTexto || ''} · PTC</b></div>
+    ${pr.extra ? `<div class="row"><span>Extra salmón</span><b>${$$m(pr.extra)}</b></div>` : ''}
+    ${pr.descuento ? `<div class="row"><span>Descuento Zelle</span><b>−${$$m(pr.descuento)}</b></div>` : ''}
+    <div class="row tot"><span>Total</span><b>${$$m(pr.total)}</b></div>`;
+}
+function waLink(p, extra) {
+  const t = `Hola! Hice el pedido ${p.id} de ${p.paquete} comidas de ${p.gramos} g (${$$m(p.total)}) para recoger el ${p.recogidaTexto}. ${extra || ''}`;
+  return 'https://wa.me/' + CONFIG.WHATSAPP + '?text=' + encodeURIComponent(t.trim());
+}
+function mostrarFinal(p, modo) {
+  $('#orderView').hidden = true; $('#sum').hidden = true; $('#closedBox').hidden = true;
+  document.body.style.paddingBottom = '0';
+  $('#doneView').classList.add('show');
+  $('#ticket').innerHTML = ticketHtml(p);
+  const wa = `<a class="btn wa" href="${waLink(p, modo === 'zelle' ? 'Ya envié el Zelle.' : '')}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Z"/></svg>Escríbenos por WhatsApp</a>`;
+  if (modo === 'zelle') {
+    $('#doneTitle').textContent = '¡Casi listo!';
+    $('#doneLead').innerHTML = `Guardamos tu pedido y te enviamos los datos a tu correo. Se confirma cuando recibamos tu Zelle de <b>${$$m(p.total)}</b>.`;
+    $('#zelleBox').hidden = false; $('#zAmt').textContent = $$m(p.total); $('#zId').textContent = p.id;
+    $('#zCopy').dataset.copy = p.id;
+    $('#doneBtns').innerHTML = `<button class="btn p" id="yaEnvie">Ya envié el Zelle</button>${wa}<a class="btn s" href="${location.pathname}">Hacer otro pedido</a>`;
+    $('#yaEnvie').onclick = async e => {
+      e.target.innerHTML = '<span class="spin"></span>'; e.target.disabled = true;
+      try { await llamar({ action: 'zelle_reportado', id: p.id }); } catch (er) {}
+      e.target.textContent = '¡Gracias! Te confirmamos pronto';
+    };
+  } else if (modo === 'cancelado') {
+    $('#doneIcon').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 7v6M12 17h.01"/></svg>';
+    $('#doneTitle').textContent = 'Falta tu pago';
+    $('#doneLead').innerHTML = 'Tu pedido quedó guardado, pero el pago no se completó. Sin pago no podemos confirmarlo.';
+    $('#doneBtns').innerHTML = `<button class="btn p" id="reintentar">Pagar ${$$m(p.total)} con tarjeta</button>${wa}<a class="btn s" href="${location.pathname}">Hacer un pedido nuevo</a>`;
+    $('#reintentar').onclick = async e => {
+      e.target.innerHTML = '<span class="spin"></span>'; e.target.disabled = true;
+      try { const r = await llamar({ action: 'pagar', id: p.id }); if (r.url) { location.href = r.url; return; } if (r.pagado) { mostrarFinal(p, 'stripe'); return; } } catch (er) {}
+      e.target.textContent = 'No se pudo abrir el pago. Escríbenos por WhatsApp.';
+    };
+  } else if (modo === 'stripe') {
+    $('#doneIcon').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
+    $('#doneTitle').textContent = '¡Pago recibido!';
+    $('#doneLead').innerHTML = `Tu pedido está confirmado y te llegará el recibo al correo. Recógelo el <b>${p.recogidaTexto}</b> en PTC · 8010 Sunport Dr, Suite 114.`;
+    $('#doneBtns').innerHTML = `<a class="btn p" href="https://maps.google.com/?q=8010+Sunport+Dr+Suite+114+Orlando+FL" target="_blank" rel="noopener">Ver dirección</a>${wa}<a class="btn s" href="${location.pathname}">Hacer otro pedido</a>`;
+  }
+  $$('.copy').forEach(b => b.onclick = () => { navigator.clipboard && navigator.clipboard.writeText(b.dataset.copy); toast('Copiado'); });
+  window.scrollTo(0, 0);
+}
+
+/* ---------- Inicio ---------- */
+function iniciar() {
+  if (DEMO) $('#demo').hidden = false;
+  pintarPaquetes(); pintarPlatos();
+  if (!DEMO) fetch(CONFIG.SCRIPT_URL).then(r => r.json()).then(r => {
+    st.stripe = !!r.stripe;
+    if (!st.stripe) { $('#payStripe').hidden = true; if (st.metodo === 'stripe') st.metodo = ''; actualizar(); }
+  }).catch(() => {});
+
+  const s = semana();
+  if (s.abierto) {
+    $('#pillTx').textContent = 'Pedidos abiertos · recoges el ' + s.texto;
+    $('#noteTx').textContent = `Pedidos hasta el sábado 12 pm. Esta orden se recoge el ${s.texto} en PTC · 8010 Sunport Dr, Suite 114.`;
+  } else {
+    $('#pill').classList.add('off'); $('#pillTx').textContent = 'Pedidos cerrados · abren el lunes';
+    $('#closedBox').hidden = false;
+    $('#closedTx').textContent = `Cerramos el sábado a las 12 pm para cocinar los pedidos del ${s.texto}. Vuelve a pedir desde el lunes.`;
+    $('#form').style.opacity = '.45'; $('#form').style.pointerEvents = 'none';
+  }
+
+  ['nombre', 'telefono', 'email'].forEach(id => $('#' + id).addEventListener('input', e => { e.target.classList.remove('bad'); actualizar(); }));
+  $$('#gym .chip').forEach(c => c.onclick = () => { st.gym = c.dataset.v; actualizar(); });
+  $$('#pay .payc').forEach(c => c.onclick = () => { st.metodo = c.dataset.v; mostrarError(''); actualizar(); });
+
+  // Llegó por el código QR
+  if (new URLSearchParams(location.search).has('qr')) { $('#fuente').value = 'Flyer / código QR'; history.replaceState(null, '', location.pathname); }
+
+  // Regreso desde Stripe
+  const q = new URLSearchParams(location.search);
+  if (q.get('pago') === 'cancelado') {
+    let p = null; try { p = JSON.parse(localStorage.getItem('phf_pedido') || 'null'); } catch (e) {}
+    if (p && p.id === q.get('pedido')) mostrarFinal(p, 'cancelado');
+    history.replaceState(null, '', location.pathname);
+  }
+  if (q.get('pago') === 'ok') {
+    let p = null; try { p = JSON.parse(localStorage.getItem('phf_pedido') || 'null'); } catch (e) {}
+    if (p) {
+      mostrarFinal(p, 'stripe');
+      const sid = q.get('session_id');
+      if (sid) llamar({ action: 'stripe_retorno', id: p.id, session_id: sid }).catch(() => {});
+      history.replaceState(null, '', location.pathname);
+    } else {
+      mostrarFinal({ id: '', total: 0, paquete: '', cant: {}, recogidaTexto: semana().texto }, 'stripe');
+      $('#ticket').hidden = true;
+      $('#doneLead').innerHTML = 'Tu pago fue recibido y tu pedido está confirmado. Te escribimos por WhatsApp si hace falta algo.';
+    }
+  }
+  actualizar();
+}
+iniciar();
+</script>
+</body>
+</html>
