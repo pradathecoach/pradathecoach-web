@@ -150,6 +150,29 @@ th:first-child,td:first-child{text-align:left}
 th{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
 tr.cur td{background:#19150A}
 .tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+/* inventario */
+.ivtop{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.ivtop label{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:14px}
+.ivtop input[type=number]{width:76px;padding:8px;font-size:15px}
+.ivtop input[type=checkbox]{width:auto;accent-color:var(--y)}
+.shop{background:#19150A;border:1.5px solid #5A4600;border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.shop h3{font-size:24px;margin-bottom:6px}
+.shop ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 14px}
+.shop li{display:flex;justify-content:space-between;border-bottom:1px dashed #3a3110;padding:5px 0;font-size:15px}
+.shop li b{color:var(--y)}
+.shop small{display:block;color:var(--mute);font-size:12.5px;margin-top:8px}
+.ivg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.iv{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px}
+.iv h4{font-family:"Bebas Neue";font-weight:400;font-size:24px;display:flex;justify-content:space-between;align-items:baseline}
+.iv h4 span{font-family:Inter;font-size:13px;color:var(--mute)}
+.iv .buy{display:flex;justify-content:space-between;align-items:baseline;background:#0F0F0F;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.iv .buy b{font-family:"Bebas Neue";font-weight:400;font-size:30px;color:var(--y);white-space:nowrap}
+.iv .buy b em{font-style:normal;font-size:18px}
+.iv .buy small{color:var(--mute);font-size:12.5px}
+.iv .three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.iv label{font-size:11.5px;color:var(--mute);font-weight:700;display:block;margin-bottom:3px}
+.iv input{padding:9px;font-size:15px}
+.iv .res{font-size:13px;color:var(--mute)}.iv .res b{color:var(--ok)}
 /* modo mercado */
 .mkbtn{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#19150A;border:1.5px solid #5A4600;border-radius:14px;padding:16px;margin-bottom:16px}
 .mkbtn svg{flex:none;width:40px;height:40px;color:var(--y)}
@@ -242,6 +265,7 @@ tr.cur td{background:#19150A}
       <button class="tab on" data-t="cocina">Cocina</button>
       <button class="tab" data-t="pedidos">Pedidos <i id="nPed">0</i></button>
       <button class="tab" data-t="gastos">Gastos <i id="nGas">0</i></button>
+      <button class="tab" data-t="inventario">Inventario</button>
       <button class="tab" data-t="historial">Historial</button>
     </nav>
 
@@ -287,6 +311,17 @@ tr.cur td{background:#19150A}
           <div class="gl" id="glist"></div>
         </div>
       </div>
+    </div>
+
+    <div class="pane" id="p-inventario">
+      <div class="ivtop">
+        <label><input type="checkbox" id="ivPend"> Contar pedidos sin pagar</label>
+        <label>Margen extra <input type="number" id="ivMargen" min="0" max="50" step="1" value="5"> %</label>
+      </div>
+      <div class="shop" id="ivShop"></div>
+      <div class="ivg" id="ivList"></div>
+      <button class="b w" id="ivSave" type="button">Guardar inventario de esta semana</button>
+      <p class="foot" id="ivNota">Cada semana anota cuánto compraste y cuánto te sobró. Con eso la app aprende cuánto te rinde cada libra y afina la compra sugerida.</p>
     </div>
 
     <div class="pane" id="p-historial">
@@ -418,7 +453,7 @@ function pintar() {
   ].map(([t, v, s, c]) => `<div class="k ${c || ''}"><small>${t}</small><b>${v}</b><em>${s}</em></div>`).join('');
   $('#nPed').textContent = R.ped.length;
   $('#nGas').textContent = D.gastos.filter(g => g.semana === semSel).length;
-  pintarCocina(R); pintarPedidos(R); pintarGastos(); pintarHist(ws);
+  pintarCocina(R); pintarPedidos(R); pintarGastos(); pintarInventario(); pintarHist(ws);
 }
 
 function pintarCocina(R) {
@@ -529,6 +564,77 @@ function pintarHist(ws) {
 
 $('#sem').onchange = e => { semSel = e.target.value; pintar(); };
 $$('#tabs .tab').forEach(t => t.onclick = () => { $$('#tabs .tab').forEach(x => x.classList.toggle('on', x === t)); $$('.pane').forEach(p => p.classList.toggle('on', p.id === 'p-' + t.dataset.t)); });
+
+/* ---------- Inventario y compra sugerida ---------- */
+const ING = [['pollo', 'Pollo', 'p'], ['carne', 'Carne molida', 'p'], ['pavo', 'Pavo molido', 'p'], ['salmon', 'Salmón', 'p'], ['tilapia', 'Tilapia', 'p'], ['arroz', 'Arroz (crudo)', 'a']];
+// Rendimiento inicial mientras no hay historial: gramos cocidos por libra cruda (proteínas) y platos por libra cruda (arroz)
+const REND_BASE = { pollo: 340, carne: 315, pavo: 325, salmon: 360, tilapia: 350, arroz: 7 };
+const LB = 453.6;
+const r1 = x => Math.round(x * 10) / 10;
+const n0 = v => (v === '' || v === null || v === undefined || isNaN(Number(v))) ? null : Number(v);
+function invMapa() { const m = {}; (D.inventario || []).forEach(r => { (m[r.semana] = m[r.semana] || {})[r.ing] = r; }); return m; }
+function demanda(sem, conPend) {
+  const d = {}; ING.forEach(([k]) => d[k] = { platos: 0, gramos: 0 });
+  D.pedidos.filter(p => p.recogida === sem && (pagado(p) || (conPend && pend(p)))).forEach(p => {
+    PROT.forEach(([k]) => { const q = p.proteinas[k] || 0; d[k].platos += q; d[k].gramos += q * p.gramos; });
+    d.arroz.platos += p.paquete;
+  });
+  return d;
+}
+function rendimiento(k, antesDe, mapa) {
+  let prod = 0, usado = 0, semanas = 0;
+  Object.keys(mapa).filter(w => w < antesDe).forEach(w => {
+    const r = mapa[w][k]; if (!r || r.comprado == null || r.sobrante == null) return;
+    const u = (r.inicio || 0) + r.comprado - r.sobrante; const pr = k === 'arroz' ? r.platos : r.gramos;
+    const ok = k === 'arroz' ? (pr / u >= 2 && pr / u <= 15) : (pr / u >= 150 && pr / u <= 460); // descarta datos imposibles (error al anotar)
+    if (u > 0 && pr > 0 && ok) { usado += u; prod += pr; semanas++; }
+  });
+  return semanas ? { v: prod / usado, semanas } : { v: REND_BASE[k], semanas: 0 };
+}
+function pintarInventario() {
+  const mapa = invMapa(), conPend = $('#ivPend').checked, margen = (Number($('#ivMargen').value) || 0) / 100;
+  const dem = demanda(semSel, conPend), prev = sumDias(semSel, -7);
+  const filas = ING.map(([k, n, t]) => {
+    const g = (mapa[semSel] || {})[k] || {}, ant = (mapa[prev] || {})[k];
+    const inicio = g.inicio != null ? g.inicio : (ant && ant.sobrante != null ? ant.sobrante : 0);
+    const rd = rendimiento(k, semSel, mapa);
+    const necesita = t === 'a' ? dem[k].platos / rd.v : dem[k].gramos / rd.v;
+    const comprar = Math.max(0, Math.ceil((necesita * (1 + margen) - inicio) * 2) / 2);
+    return { k, n, t, g, inicio, rd, necesita, comprar, dem: dem[k], heredado: g.inicio == null && ant && ant.sobrante != null };
+  });
+  const conPedidos = filas.some(f => f.dem.platos > 0);
+  $('#ivShop').innerHTML = `<h3 class="d">Compra sugerida · recogida ${fCorta(semSel)}</h3>` + (conPedidos
+    ? `<ul>${filas.map(f => `<li><span>${f.n}</span><b>${f.comprar ? r1(f.comprar) + ' lb' : 'No compres'}</b></li>`).join('')}</ul><small>Ya resta lo que te sobró de la semana anterior. Incluye ${Math.round(margen * 100)}% de margen.${conPend ? '' : ' Solo cuenta pedidos pagados.'}</small>`
+    : '<small>Todavía no hay pedidos ' + (conPend ? '' : 'pagados ') + 'para esta semana.</small>');
+  $('#ivList').innerHTML = filas.map(f => {
+    const u = (f.g.comprado != null && f.g.sobrante != null) ? f.inicio + f.g.comprado - f.g.sobrante : null;
+    const real = u > 0 ? (f.t === 'a' ? f.dem.platos / u : f.dem.gramos / u) : null;
+    const rTxt = v => f.t === 'a' ? r1(v) + ' platos por lb' : Math.round(v) + ' g cocidos por lb (≈ ' + r1(v / 170) + ' platos de 170 g)';
+    return `<div class="iv" data-k="${f.k}">
+      <h4>${f.n}<span>${f.dem.platos} ${f.dem.platos === 1 ? 'plato' : 'platos'}${f.t === 'p' && f.dem.gramos ? ' · ' + (f.dem.gramos / 1000).toFixed(1) + ' kg cocidos' : ''}</span></h4>
+      <div class="buy"><div><small>Necesitas ≈ ${r1(f.necesita)} lb crudas</small><br><small>Rinde ${rTxt(f.rd.v)} · ${f.rd.semanas ? 'promedio de ' + f.rd.semanas + (f.rd.semanas === 1 ? ' semana' : ' semanas') : 'estimado inicial'}</small></div><div style="text-align:right"><small>Comprar</small><br><b>${f.comprar ? r1(f.comprar) + '<em> lb</em>' : '0'}</b></div></div>
+      <div class="three">
+        <div><label>Sobró sem. pasada</label><input type="number" inputmode="decimal" step="0.1" min="0" data-f="inicio" value="${f.inicio || f.inicio === 0 ? f.inicio : ''}" ${f.heredado ? 'title="Tomado de lo que anotaste la semana pasada"' : ''}></div>
+        <div><label>Compré (lb)</label><input type="number" inputmode="decimal" step="0.1" min="0" data-f="comprado" value="${f.g.comprado != null ? f.g.comprado : ''}" placeholder="${f.comprar ? r1(f.comprar) : ''}"></div>
+        <div><label>Me sobró (lb)</label><input type="number" inputmode="decimal" step="0.1" min="0" data-f="sobrante" value="${f.g.sobrante != null ? f.g.sobrante : ''}"></div>
+      </div>
+      <div class="res">${real ? `Usaste ${r1(u)} lb → esta semana rindió <b>${rTxt(real)}</b>` : 'Cuando anotes lo que compraste y lo que te sobró, verás cuánto te rindió.'}</div>
+    </div>`;
+  }).join('');
+}
+$('#ivPend').onchange = pintarInventario;
+$('#ivMargen').oninput = pintarInventario;
+$('#ivSave').onclick = async () => {
+  const dem = demanda(semSel, $('#ivPend').checked);
+  const items = [...document.querySelectorAll('#ivList .iv')].map(el => {
+    const k = el.dataset.k, v = f => n0(el.querySelector(`[data-f="${f}"]`).value);
+    return { ing: k, inicio: v('inicio'), comprado: v('comprado'), sobrante: v('sobrante'), platos: dem[k].platos, gramos: k === 'arroz' ? null : dem[k].gramos };
+  });
+  $('#ivSave').disabled = true;
+  try { const r = await api({ action: 'admin_inventario', semana: semSel, items }); if (!r.ok) throw 0; D.inventario = r.inventario; pintarInventario(); toast('Inventario guardado'); }
+  catch (e) { toast('No se guardó. Intenta otra vez.'); }
+  $('#ivSave').disabled = false;
+};
 
 /* ---------- Modo mercado (escáner) ---------- */
 let CAT = null, mkCtl = null, mkLast = '', mkLastT = 0;
@@ -672,6 +778,7 @@ function demoApi(b) {
           mk('PHF-1202-H8PL', 'Ana Torres', 20, [0, 10, 10], 'Zelle', 'Pagado', sem, false, '', 230),
           mk('PHF-1202-ZX3R', 'Luis Pérez', 5, [5], 'Zelle', 'Pendiente (Zelle)', sem, false),
           mk('PHF-1124-K9QW', 'Sofía Díaz', 10, [3, 3, 2, 2], 'Tarjeta (Stripe)', 'Pagado', ant, true)],
+        inventario: [{ semana: ant, ing: 'pollo', inicio: 0, comprado: 6, sobrante: 1.5, platos: 9, gramos: 1530 }, { semana: ant, ing: 'carne', inicio: 0, comprado: 4, sobrante: 1, platos: 6, gramos: 1020 }, { semana: ant, ing: 'arroz', inicio: 0, comprado: 3, sobrante: 1.5, platos: 10, gramos: null }],
         gastos: [{ id: 'G-1', fecha: ant, semana: ant, categoria: 'Proteína', descripcion: 'Pollo 20 lb', tienda: 'Costco', monto: 64.9, metodo: 'Tarjeta' },
           { id: 'G-2', fecha: ant, semana: ant, categoria: 'Envases y empaque', descripcion: 'Envases x150', tienda: 'Amazon', monto: 38.5, metodo: 'Tarjeta' }] };
     }
@@ -681,6 +788,7 @@ function demoApi(b) {
     if (b.action === 'admin_pedido') { const p = d.pedidos.find(x => x.id === b.id); if (b.estado) p.estado = b.estado; if (b.entregado !== undefined) p.entregado = b.entregado; return res({ ok: true }); }
     if (b.action === 'admin_gasto') { const g = { id: 'G-' + Date.now(), fecha: b.fecha, semana: b.semana, categoria: b.categoria, descripcion: b.descripcion, tienda: b.tienda, monto: b.monto, metodo: b.metodo, notas: '' }; d.gastos.push(g); return res({ ok: true, gasto: g }); }
     if (b.action === 'admin_borrar_gasto') { d.gastos = d.gastos.filter(x => x.id !== b.id); return res({ ok: true }); }
+    if (b.action === 'admin_inventario') { d.inventario = (d.inventario || []).filter(r => r.semana !== b.semana).concat(b.items.map(i => ({ semana: b.semana, ...i }))); return res({ ok: true, inventario: d.inventario }); }
     if (b.action === 'admin_productos') return res({ ok: true, productos: [{ codigo: '096619756803', nombre: 'Kirkland arroz jazmín 25 lb', categoria: 'Arroz y granos', precio: 21.99, tienda: 'Costco', veces: 3 }] });
     if (b.action === 'admin_compra') { const gs = b.items.map((it, i) => ({ id: 'G-c' + Date.now() + i, fecha: b.fecha, semana: b.semana, categoria: it.categoria, descripcion: it.nombre + (it.cantidad > 1 ? ' ×' + it.cantidad : ''), tienda: b.tienda, monto: Math.round(it.precio * it.cantidad * 100) / 100, metodo: b.metodo, notas: '' })); d.gastos.push(...gs); return res({ ok: true, gastos: gs, total: gs.reduce((a, g) => a + g.monto, 0) }); }
     res({ ok: false });
