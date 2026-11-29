@@ -362,7 +362,7 @@ async function cargar() {
     if (!r.ok) { if (r.error === 'pin') { $('#salir').click(); return; } throw new Error(r.error); }
     D = r;
     $('#sheet').href = D.hoja || '#';
-    if (!semSel) semSel = D.semana.recogida;
+    if (!semSel) semSel = D.semana.proximoLunes || D.semana.recogida;
     pintar();
   } catch (e) { toast('No se pudo cargar. Revisa tu conexión.'); }
   $('#refresh').classList.remove('spin');
@@ -370,7 +370,8 @@ async function cargar() {
 $('#refresh').onclick = cargar;
 
 function semanas() {
-  const s = new Set([D.semana.recogida, sumDias(D.semana.recogida, -7)]);
+  const cur = D.semana.proximoLunes || D.semana.recogida;
+  const s = new Set([cur, D.semana.recogida, sumDias(cur, -7)]);
   D.pedidos.forEach(p => p.recogida && s.add(p.recogida));
   D.gastos.forEach(g => g.semana && s.add(g.semana));
   return [...s].sort().reverse();
@@ -390,13 +391,15 @@ function resumen(sem) {
 /* ---------- Pintar ---------- */
 function pintar() {
   const ws = semanas();
-  $('#sem').innerHTML = ws.map(w => `<option value="${w}" ${w === semSel ? 'selected' : ''}>Recogida ${fCorta(w)}${w === D.semana.recogida ? ' · actual' : ''}</option>`).join('');
+  const cur0 = D.semana.proximoLunes || D.semana.recogida;
+  $('#sem').innerHTML = ws.map(w => `<option value="${w}" ${w === semSel ? 'selected' : ''}>Recogida ${fCorta(w)}${w === cur0 ? ' · esta semana' : (D.semana.tarde && w === D.semana.recogida ? ' · próxima' : '')}</option>`).join('');
   const R = resumen(semSel);
-  const actual = semSel === D.semana.recogida;
+  const cur = D.semana.proximoLunes || D.semana.recogida;
+  const actual = semSel === cur, siguiente = D.semana.tarde && semSel === D.semana.recogida;
   $('#wkTitle').textContent = 'Recogida ' + fLarga(semSel);
   $('#wkSub').innerHTML = actual
-    ? (D.semana.abierto ? '<span class="st">● Pedidos abiertos hasta el sábado 12 pm</span>' : '<span class="st off">● Pedidos cerrados · a cocinar</span>')
-    : '';
+    ? (D.semana.tarde ? '<span class="st off">● Cerrado el sábado 12 pm · a cocinar</span> <span>Los pedidos nuevos ya van para el ' + fCorta(D.semana.recogida) + '</span>' : '<span class="st">● Recibiendo pedidos hasta el sábado 12 pm</span>')
+    : siguiente ? '<span class="st">● Aquí caen los pedidos nuevos</span>' : '';
   $('#kpis').innerHTML = [
     ['Ingresos cobrados', money(R.ingresos, R.ingresos % 1 !== 0), pl(R.pag.length, 'pedido pagado', 'pedidos pagados'), 'hl'],
     ['Gastos', money(R.gastos, 1), pl(D.gastos.filter(g => g.semana === semSel).length, 'compra', 'compras')],
