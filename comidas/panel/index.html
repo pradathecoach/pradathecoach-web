@@ -112,6 +112,7 @@ a{color:var(--y)}
 .tags{display:flex;gap:6px;flex-wrap:wrap}
 .tags span{background:#202020;border:1px solid #2c2c2c;border-radius:8px;padding:3px 9px;font-size:13px}
 .tags span b{color:var(--y)}
+.o .fee{font-size:13.5px;color:var(--mute)}.o .fee b{color:var(--ok);font-weight:700}
 .o .nt{font-size:13.5px;background:#20150F;border:1px solid #4a2a1a;color:#FFC9A8;border-radius:9px;padding:7px 10px}
 .o .ac{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .o .ac select{width:auto;flex:1;min-width:150px;padding:9px 10px;font-size:14px}
@@ -284,8 +285,8 @@ tr.cur td{background:#19150A}
     </div>
 
     <div class="pane" id="p-historial">
-      <div class="tw"><table><thead><tr><th>Semana</th><th>Pedidos</th><th>Comidas</th><th>Ingresos</th><th>Comisión</th><th>Gastos</th><th>Ganancia</th><th>Costo/comida</th></tr></thead><tbody id="hist"></tbody></table></div>
-      <p class="foot">Todo también está en tu hoja de Google, donde puedes editar cualquier dato.</p>
+      <div class="tw"><table><thead><tr><th>Semana</th><th>Pedidos</th><th>Comidas</th><th>Cobrado</th><th>Stripe</th><th>Te llega</th><th>Gastos</th><th>Ganancia</th><th>Costo/comida</th></tr></thead><tbody id="hist"></tbody></table></div>
+      <p class="foot">La comisión de Stripe se calcula con su tarifa estándar (2.9% + 30¢ por pago con tarjeta en EE. UU.). Con tarjetas extranjeras Stripe cobra un poco más. Todo también está en tu hoja de Google.</p>
     </div>
   </main>
 </section>
@@ -329,6 +330,8 @@ function hoyNY() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/
 function lunesDe(ymd) { const [y, m, d] = ymd.split('-').map(Number); const t = new Date(Date.UTC(y, m - 1, d, 12)); const dow = t.getUTCDay(); t.setUTCDate(t.getUTCDate() + (dow === 1 ? 0 : (8 - dow) % 7)); return t.toISOString().slice(0, 10); }
 function sumDias(ymd, n) { const [y, m, d] = ymd.split('-').map(Number); const t = new Date(Date.UTC(y, m - 1, d + n, 12)); return t.toISOString().slice(0, 10); }
 const pagado = p => p.estado.indexOf('Pagado') === 0;
+const esTarjeta = p => /Tarjeta/.test(p.metodo);
+const feeStripe = p => esTarjeta(p) ? Math.round((p.total * D.comision.pct + D.comision.fijo) * 100) / 100 : 0;
 const cancel = p => p.estado === 'Cancelado';
 const pend = p => !pagado(p) && !cancel(p);
 function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('show'), 2000); }
@@ -380,7 +383,7 @@ function resumen(sem) {
   const ped = D.pedidos.filter(p => p.recogida === sem), pag = ped.filter(pagado);
   const ingresos = pag.reduce((a, p) => a + p.total, 0);
   const tarj = pag.filter(p => /Tarjeta/.test(p.metodo));
-  const comision = tarj.reduce((a, p) => a + p.total * D.comision.pct + D.comision.fijo, 0);
+  const comision = tarj.reduce((a, p) => a + feeStripe(p), 0);
   const gastos = D.gastos.filter(g => g.semana === sem).reduce((a, g) => a + g.monto, 0);
   const comidas = pag.reduce((a, p) => a + p.paquete, 0);
   const porCobrar = ped.filter(pend);
@@ -401,9 +404,9 @@ function pintar() {
     ? (D.semana.tarde ? '<span class="st off">● Cerrado el sábado 12 pm · a cocinar</span> <span>Los pedidos nuevos ya van para el ' + fCorta(D.semana.recogida) + '</span>' : '<span class="st">● Recibiendo pedidos hasta el sábado 12 pm</span>')
     : siguiente ? '<span class="st">● Aquí caen los pedidos nuevos</span>' : '';
   $('#kpis').innerHTML = [
-    ['Ingresos cobrados', money(R.ingresos, R.ingresos % 1 !== 0), pl(R.pag.length, 'pedido pagado', 'pedidos pagados'), 'hl'],
+    ['Te llega (neto)', money(R.ingresos - R.comision, 1), 'Cobrado ' + money(R.ingresos, 1) + ' · Stripe −' + money(R.comision, 1), 'hl'],
     ['Gastos', money(R.gastos, 1), pl(D.gastos.filter(g => g.semana === semSel).length, 'compra', 'compras')],
-    ['Ganancia', money(R.ganancia, 1), 'Comisión Stripe aprox. ' + money(R.comision, 1), R.ganancia < 0 ? 'neg' : ''],
+    ['Ganancia', money(R.ganancia, 1), 'Lo que te llega menos gastos · ' + pl(R.pag.length, 'pedido', 'pedidos'), R.ganancia < 0 ? 'neg' : ''],
     ['Comidas pagadas', R.comidas, 'porciones de arroz: ' + R.comidas],
     ['Costo por comida', R.comidas ? money(R.costo, 1) : '—', R.comidas ? 'precio prom. ' + money(R.ingresos / R.comidas, 1) : 'sin comidas pagadas'],
     ['Por cobrar', money(R.porCobrarMonto), pl(R.porCobrar.length, 'pedido pendiente', 'pedidos pendientes')]
@@ -447,6 +450,7 @@ function pintarPedidos(R) {
       <div class="h"><div><b>${esc(p.nombre)}</b><small>${esc(p.id)} · ${hora}${p.gym === 'Sí' ? ' · cliente gym' : ''}</small></div>
         <div class="t">${money(p.total, p.total % 1 !== 0)}<small><br>${esc(p.metodo)}</small></div></div>
       <div class="tags"><span><b>${p.paquete}</b> comidas · <b>${p.gramos} g</b></span>${p.extra ? `<span>Extra salmón <b>${money(p.extra)}</b></span>` : ''}${p.descuento ? `<span>Desc. Zelle <b>−${money(p.descuento)}</b></span>` : ''}${PROT.filter(([k]) => p.proteinas[k]).map(([k, n]) => `<span>${n} <b>×${p.proteinas[k]}</b></span>`).join('')}</div>
+      ${esTarjeta(p) && !cancel(p) ? `<div class="fee">Stripe −${money(feeStripe(p), 1)} · <b>te llega ${money(p.total - feeStripe(p), 1)}</b></div>` : (/Zelle/.test(p.metodo) && !cancel(p) ? `<div class="fee">Zelle sin comisión · <b>te llega ${money(p.total, p.total % 1 !== 0)}</b></div>` : '')}
       ${p.notas ? `<div class="nt">⚠ ${esc(p.notas)}</div>` : ''}
       <div class="ac">
         <select data-id="${esc(p.id)}" class="est">${D.estados.map(e => `<option ${e === p.estado ? 'selected' : ''}>${e}</option>`).join('')}</select>
@@ -514,7 +518,7 @@ async function borrarGasto(id) {
 
 function pintarHist(ws) {
   $('#hist').innerHTML = ws.map(w => { const R = resumen(w); return `<tr class="${w === semSel ? 'cur' : ''}"><td>${fCorta(w)}</td><td>${R.pag.length}</td><td>${R.comidas}</td>
-    <td>${money(R.ingresos, 1)}</td><td>${money(R.comision, 1)}</td><td>${money(R.gastos, 1)}</td><td style="color:${R.ganancia < 0 ? 'var(--err)' : 'var(--ok)'};font-weight:700">${money(R.ganancia, 1)}</td><td>${R.comidas ? money(R.costo, 1) : '—'}</td></tr>`; }).join('');
+    <td>${money(R.ingresos, 1)}</td><td>−${money(R.comision, 1)}</td><td>${money(R.ingresos - R.comision, 1)}</td><td>${money(R.gastos, 1)}</td><td style="color:${R.ganancia < 0 ? 'var(--err)' : 'var(--ok)'};font-weight:700">${money(R.ganancia, 1)}</td><td>${R.comidas ? money(R.costo, 1) : '—'}</td></tr>`; }).join('');
   $$('#hist tr').forEach((tr, i) => tr.onclick = () => { semSel = ws[i]; pintar(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
 }
 

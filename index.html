@@ -127,7 +127,7 @@ footer{border-top:1px solid var(--line);padding:30px 0;text-align:center;color:v
 .foodfab{display:none}
 @media(max-width:420px){.hero h1{font-size:40px}.pillars{grid-template-columns:repeat(2,minmax(0,1fr))}.pill{padding:16px}.pill h3{overflow-wrap:anywhere;hyphens:auto}}
 @media(max-width:980px){.top nav a.food{display:none}.foodfab{display:inline-flex;align-items:center;gap:6px;position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;background:#F5B800;color:#111;font-family:var(--head);text-transform:uppercase;letter-spacing:1px;font-size:14px;font-weight:700;padding:13px 18px;border-radius:999px;border:2px solid #0B0B0B;box-shadow:0 12px 30px rgba(0,0,0,.5)}}
-.foodwrap{padding:10px 0 50px}
+.foodwrap{padding:10px 0 60px;border-top:1px solid var(--line);padding-top:60px}
 .foodband{display:grid;grid-template-columns:1.05fr .95fr;gap:0;border:2px solid #F5B800;border-radius:24px;overflow:hidden;background:#0B0B0B;color:#F5F5F2;position:relative;transition:transform .3s var(--ease),box-shadow .3s}
 .foodband:hover{transform:translateY(-3px);box-shadow:0 26px 60px -26px rgba(245,184,0,.45)}
 .foodband .fb-tx{padding:clamp(24px,4vw,44px);display:flex;flex-direction:column;gap:14px;justify-content:center}
@@ -184,24 +184,6 @@ footer{border-top:1px solid var(--line);padding:30px 0;text-align:center;color:v
 
 
 <a class="foodfab" href="/comidas" data-i18n="fab_food">🍱 Comidas · Orlando</a>
-<section class="foodwrap" id="comidas"><div class="wrap">
-  <a class="foodband reveal" href="/comidas" aria-label="PTC Healthy Food: pedir comidas listas en Orlando, FL">
-    <div class="fb-tx">
-      <span class="fb-loc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span data-i18n="food_loc">Solo en Orlando, FL</span></span>
-      <div class="fb-eb" data-i18n="food_eb">Nuevo · PTC Healthy Food</div>
-      <h3 data-i18n="food_h">Comidas listas <span class="y">para tu semana</span></h3>
-      <p data-i18n="food_p">Pollo, carne molida, pavo, salmón o tilapia, siempre con arroz. Elige 5, 10, 15 o 20 comidas y 170, 200 o 230 g de proteína. Pides en línea y las recoges el lunes en PTC.</p>
-      <div class="fb-row"><span class="fb-price" data-i18n="food_price">Desde <b>$12</b> por comida</span><span class="btn fb-btn" data-i18n="food_btn">Pedir comidas →</span></div>
-    </div>
-    <div class="fb-pics">
-      <span class="fb-new" data-i18n="food_new">¡Nuevo!</span>
-      <img class="p1" src="/comidas/img/pollo.jpg" alt="Pollo con vegetales y arroz" loading="lazy">
-      <img class="p2" src="/comidas/img/salmon.jpg" alt="Salmón con arroz" loading="lazy">
-      <img class="p3" src="/comidas/img/pavo.jpg" alt="Pavo molido con arroz" loading="lazy">
-    </div>
-  </a>
-</div></section>
-
 <section class="blk" id="fundadores"><div class="wrap">
   <div class="sec-head reveal" style="text-align:center;margin-bottom:28px">
     <div class="eyebrow" data-i18n="fnd_eb">🔥 Oferta por tiempo limitado · hasta 31 dic</div>
@@ -332,6 +314,24 @@ footer{border-top:1px solid var(--line);padding:30px 0;text-align:center;color:v
   <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><a class="btn primary" href="mailto:prada@pradathecoach.com" data-i18n="ct_mail">Envíame un correo</a></div>
   <div class="social"><a href="https://instagram.com/pradathecoach" target="_blank" rel="noopener">@pradathecoach</a><a href="https://www.youtube.com/@pradathecoach" target="_blank" rel="noopener">YouTube</a></div>
 </div></section>
+<section class="foodwrap" id="comidas"><div class="wrap">
+  <a class="foodband reveal" href="/comidas" aria-label="PTC Healthy Food: pedir comidas listas en Orlando, FL">
+    <div class="fb-tx">
+      <span class="fb-loc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span data-i18n="food_loc">Solo en Orlando, FL</span></span>
+      <div class="fb-eb" data-i18n="food_eb">Nuevo · PTC Healthy Food</div>
+      <h3 data-i18n="food_h">Comidas listas <span class="y">para tu semana</span></h3>
+      <p data-i18n="food_p">Pollo, carne molida, pavo, salmón o tilapia, siempre con arroz. Elige 5, 10, 15 o 20 comidas y 170, 200 o 230 g de proteína. Pides en línea y las recoges el lunes en PTC.</p>
+      <div class="fb-row"><span class="fb-price" data-i18n="food_price">Desde <b>$12</b> por comida</span><span class="btn fb-btn" data-i18n="food_btn">Pedir comidas →</span></div>
+    </div>
+    <div class="fb-pics">
+      <span class="fb-new" data-i18n="food_new">¡Nuevo!</span>
+      <img class="p1" src="/comidas/img/pollo.jpg" alt="Pollo con vegetales y arroz" loading="lazy">
+      <img class="p2" src="/comidas/img/salmon.jpg" alt="Salmón con arroz" loading="lazy">
+      <img class="p3" src="/comidas/img/pavo.jpg" alt="Pavo molido con arroz" loading="lazy">
+    </div>
+  </a>
+</div></section>
+
 <footer><div class="wrap"><img src="img/logo-blanco.png" alt="#teampradathecoach" style="height:28px;margin-bottom:12px;opacity:.85"><br><span data-i18n="footer_t">PRADA THE COACH · COACHING ONLINE</span><br><span class="v">#teampradathecoach</span></div></footer>
 <script>
 const M_es={grasa:['// Para bajar grasa','Pack Completo · $39/mes','Nutrición + entrenamiento + mente juntos. Déficit por tu evaluación online y seguimiento para no estancarte.'],musculo:['// Para ganar músculo','Entrenamiento + Nutrición','Hipertrofia por mesociclos con macros a tu medida. Tómalo suelto o en el Pack Completo.'],hyrox:['// Para competir','Coaching integral · $99/mes','Fuerza, motor y estrategia con acompañamiento activo para llegar fuerte a tu carrera.'],mente:['// Para tu cabeza','Enfoque · $19/mes','Calma, enfoque y carácter. Respiración, diario y tu ancla de 25 segundos para no rendirte.'],dist:['// Donde estés','Coaching integral · $99/mes','Plan, seguimiento y ajustes remotos con la misma exigencia, estés donde estés.']};
