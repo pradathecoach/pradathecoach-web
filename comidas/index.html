@@ -88,6 +88,9 @@ a{color:var(--y)}
 .cuenta .row:last-child b{color:var(--y)}
 .dish .xs{display:inline-block;margin-left:6px;background:#2a2309;border:1px solid #5A4600;color:var(--y);font-weight:700;font-size:11.5px;border-radius:6px;padding:1px 6px;vertical-align:1px}
 .legal{margin-top:8px;font-size:12.5px;color:#7d7d77}
+.final{display:flex;gap:9px;align-items:flex-start;margin-top:14px;padding:11px 13px;border:1px solid var(--line);border-radius:12px;font-size:12px;line-height:1.45;color:#8d8d87}
+.final svg{flex:none;width:15px;height:15px;margin-top:1px;color:var(--y)}
+.final b{color:var(--ink);font-weight:600}
 .pkc{position:relative;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:var(--r);padding:20px 18px;transition:.15s}
 .pkc:hover{border-color:#4a4a4a}
 .pkc.on{border-color:var(--y);background:#1B1707}
@@ -350,6 +353,7 @@ footer a{color:var(--ink);text-decoration:none;font-weight:600}
       <p class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><span id="noteTx">Pedidos hasta el sábado 12 pm. Recoges el lunes en PTC · 8010 Sunport Dr, Suite 114.</span></p>
       <div class="cuenta" id="cuenta" hidden></div>
       <p class="legal">Si pagas con Zelle te descontamos $5 del total.</p>
+      <p class="final"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg><span>Cada comida se cocina por encargo, especialmente para ti. Por eso <b>todas las ventas son finales</b> y no hacemos reembolsos. Al pagar aceptas estas condiciones.</span></p>
       <div class="err" id="err"></div>
     </section>
   </form>
