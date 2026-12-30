@@ -121,7 +121,7 @@ h1 .v{color:var(--volt)}
 
     <label class="agree"><input type="checkbox" id="agree" required><span data-t="agree">Autorizo a Prada The Coach a usar mi información y mis fotos para diseñar, ajustar y dar seguimiento a mi plan personalizado. Entiendo que es un servicio de coaching y no reemplaza la consulta médica. Confirmo que la información es verídica.</span></label>
 
-    <button class="btn" id="submit" type="submit" data-t="send">Enviar mi cuestionario →</button>
+    <button class="btn" id="btnEnviar" type="submit" data-t="send">Enviar mi cuestionario →</button>
     <p class="note" style="text-align:center" id="sendmsg"></p>
   </form>
 
@@ -170,7 +170,7 @@ form.addEventListener('submit',async function(e){
   if(submitting)return;                 // deja pasar el envío nativo (fallback)
   e.preventDefault();
   if(!document.getElementById('agree').checked)return;
-  var btn=document.getElementById('submit');btn.disabled=true;
+  var btn=document.getElementById('btnEnviar');btn.disabled=true;
   var sm=document.getElementById('sendmsg');
   sm.textContent=(document.documentElement.lang==='en'?'Sending your info and photos…':'Enviando tu info y fotos…');
   // arma el paquete con TODO el formulario y reemplaza las fotos por versiones comprimidas
@@ -187,8 +187,23 @@ form.addEventListener('submit',async function(e){
   }catch(err){}
   // envía directo a FormSubmit (multipart con las fotos adjuntas) y redirige
   var ok=await withTimeout(fetch(ENDPOINT,{method:'POST',body:fd,mode:'no-cors'}).then(function(){return true;}).catch(function(){return false;}),12000);
-  if(ok===false){ submitting=true; form.submit(); return; }  // fallback: envío nativo
-  location.href=GRACIAS;
+  if(ok===true){ location.href=GRACIAS; return; }
+  /* Si el fetch falló o se pasó de los 12 segundos, se intenta el envío nativo.
+     Antes aquí decía form.submit(), y eso NUNCA funcionó: el botón tenía
+     id="submit", y cualquier control con ese nombre o id tapa el método
+     form.submit(). Hay que llamar al método del prototipo. */
+  try{
+    submitting=true;
+    HTMLFormElement.prototype.submit.call(form);
+    return;
+  }catch(err){}
+  /* Y si ni así sale, el cliente tiene que enterarse. Antes se quedaba mirando
+     un formulario vacío creyendo que lo había enviado, y aquí no llegaba nada. */
+  submitting=false;
+  btn.disabled=false;
+  sm.innerHTML=(document.documentElement.lang==='en'
+    ? 'We could not send your questionnaire. Check your connection and try again, or email it to <a href="mailto:prada@pradathecoach.com" style="color:inherit;text-decoration:underline">prada@pradathecoach.com</a>.'
+    : 'No pudimos enviar tu cuestionario. Revisa tu conexión e inténtalo otra vez, o escríbenos a <a href="mailto:prada@pradathecoach.com" style="color:inherit;text-decoration:underline">prada@pradathecoach.com</a>.');
 });
 
 /* === i18n ES/EN === */
